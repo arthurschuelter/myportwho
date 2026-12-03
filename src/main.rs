@@ -1,33 +1,25 @@
-// use std::io;
+use std::io::{self, Write};
 use std::env;
 use std::process;
 
+fn clear_screen() {
+    print!("\x1B[2J\x1B[H");
+    io::stdout().flush().unwrap();
+}
+
 fn main() {
-    println!("PortWho");
+    // clear_screen();
+    // println!("PortWho");
 
     let args : Vec<String> = env::args().collect();
-    // dbg!(&args);
 
-    let port_args = &args[1];
- 
-    // match port.parse::<i32>() {
-    //     Ok(_) => println!("Ok"),
-    //     Err(e) => println!("{e} not a valid port"),
-    // }
-
-    // 1024 a 49151
-
-    let is_num = port_args.parse::<i32>().is_ok();
-    if !is_num {
-        eprintln!("{port_args} is not a valid port");
-        process::exit(1);
-    }
-
-    let port: u16 = port_args.parse().unwrap();
-    if port < 1024 || port > 49151 {
-        eprintln!("{port} is not a valid port");
-        process::exit(1);
-    }
+    let port: u16 = match args.get(1).and_then(|s| s.parse().ok()) {
+        Some(p) => p,
+        None => {
+            eprintln!("Usage: {} port", args[0]);
+            process::exit(1);
+        }
+    };
 
     let all = match listeners::get_all() {
         Ok(all) => all,
